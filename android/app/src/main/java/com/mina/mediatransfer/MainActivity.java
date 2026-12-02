@@ -118,6 +118,8 @@ public class MainActivity extends Activity {
     }
 
     boolean hasMedia() {
+        if (Build.VERSION.SDK_INT < 23) return true;
+        if (Build.VERSION.SDK_INT >= 34 && checkSelfPermission(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) == PackageManager.PERMISSION_GRANTED) return true;
         if (Build.VERSION.SDK_INT >= 33) return checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED && checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED;
         return checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
     }
@@ -128,9 +130,9 @@ public class MainActivity extends Activity {
         sp.edit().putString("room", c).putBoolean("wifiOnly", wifi.isChecked()).putString("devname", devname.getText().toString().trim()).apply();
         if (hasMedia()) { start(); return; }
         List<String> p = new ArrayList<>();
-        if (Build.VERSION.SDK_INT >= 33) { p.add(Manifest.permission.READ_MEDIA_IMAGES); p.add(Manifest.permission.READ_MEDIA_VIDEO); p.add(Manifest.permission.POST_NOTIFICATIONS); }
+        if (Build.VERSION.SDK_INT >= 33) { p.add(Manifest.permission.READ_MEDIA_IMAGES); p.add(Manifest.permission.READ_MEDIA_VIDEO); p.add(Manifest.permission.POST_NOTIFICATIONS); if (Build.VERSION.SDK_INT >= 34) p.add(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED); }
         else p.add(Manifest.permission.READ_EXTERNAL_STORAGE);
-        requestPermissions(p.toArray(new String[0]), 7);
+        if (Build.VERSION.SDK_INT >= 23) requestPermissions(p.toArray(new String[0]), 7);
     }
 
     @Override public void onRequestPermissionsResult(int rc, String[] ps, int[] rs) {
@@ -147,6 +149,7 @@ public class MainActivity extends Activity {
 
     void askBattery() {
         try {
+            if (Build.VERSION.SDK_INT < 23) { Toast.makeText(this, "مش مطلوب على الإصدار ده", Toast.LENGTH_SHORT).show(); return; }
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
             if (pm.isIgnoringBatteryOptimizations(getPackageName())) { Toast.makeText(this, "متفعل بالفعل ✓", Toast.LENGTH_SHORT).show(); return; }
             startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));

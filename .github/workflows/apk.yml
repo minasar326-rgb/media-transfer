@@ -31,6 +31,7 @@ jobs:
           $BT/apksigner verify --verbose --print-certs $APK || true
           $BT/zipalign -c -P 16 -v 4 $APK | tail -5 || $BT/zipalign -c -v 4 $APK | tail -5 || true
           $BT/aapt2 dump badging $APK | head -40 || true
+          sha256sum $APK; unzip -l $APK
       - name: publish apk into site
         run: |
           mkdir -p app

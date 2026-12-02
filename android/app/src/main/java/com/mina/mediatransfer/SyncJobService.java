@@ -14,12 +14,13 @@ public class SyncJobService extends JobService {
         boolean wifi = c.getSharedPreferences("mt", 0).getBoolean("wifiOnly", true);
         int net = wifi ? JobInfo.NETWORK_TYPE_UNMETERED : JobInfo.NETWORK_TYPE_ANY;
         ComponentName cn = new ComponentName(c, SyncJobService.class);
-        js.schedule(new JobInfo.Builder(PERIODIC, cn).setPeriodic(15 * 60 * 1000L).setRequiredNetworkType(net).setPersisted(true).build());
+        try { js.schedule(new JobInfo.Builder(PERIODIC, cn).setPeriodic(15 * 60 * 1000L).setRequiredNetworkType(net).setPersisted(true).build()); } catch (Exception e) { }
+        if (android.os.Build.VERSION.SDK_INT < 24) return;
         JobInfo.Builder t = new JobInfo.Builder(TRIGGER, cn).setRequiredNetworkType(net).setPersisted(false)
             .addTriggerContentUri(new JobInfo.TriggerContentUri(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS))
             .addTriggerContentUri(new JobInfo.TriggerContentUri(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS))
             .setTriggerContentUpdateDelay(15000).setTriggerContentMaxDelay(120000);
-        js.schedule(t.build());
+        try { js.schedule(t.build()); } catch (Exception e) { }
     }
 
     @Override public boolean onStartJob(JobParameters p) {
