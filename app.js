@@ -20,8 +20,8 @@ function addRecent(c){var r=recent().filter(function(x){return x.c!==c});r.unshi
 function header(sub){return h('div',{class:'top'},[h('div',{class:'logo',text:'⇄'}),h('div',{},[h('h1',{text:'نقل الملفات'}),h('small',{text:sub||'من موبايلاتك للابتوب بدون كابلات'})])])}
 
 var timer=null;
-function route(){clearInterval(timer);timer=null;closeLb();var m=location.hash.match(/^#\/([ru])\/([A-Za-z0-9-]+)$/);app.innerHTML='';
- if(m){var c=cleanCode(m[2]);if(c.length!==8){return home()}return m[1]==='r'?receiver(c):uploader(c)}
+function route(){clearInterval(timer);timer=null;closeLb();var m=location.hash.match(/^#\/([rua])\/([A-Za-z0-9-]+)$/);app.innerHTML='';
+ if(m){var c=cleanCode(m[2]);if(c.length!==8){return home()}return m[1]==='r'?receiver(c):m[1]==='a'?installPage(c):uploader(c)}
  home()}
 window.addEventListener('hashchange',route);
 
@@ -46,7 +46,7 @@ function home(){
 /* ---------- RECEIVER (laptop) ---------- */
 function receiver(code){
  addRecent(code);
- var link=BASE+'#/u/'+code, files=[], tab='live', first=true;
+ var link=BASE+'#/u/'+code, files=[], devs=[], tab='live', first=true, known=null;
  var w=h('div',{class:'wrap'});w.appendChild(header('استقبال'));
  var card=h('div',{class:'card'});
  card.appendChild(h('h2',{text:'ابعت اللينك ده للموبايل'}));
@@ -56,7 +56,15 @@ function receiver(code){
  var b2=h('a',{class:'btn sec',target:'_blank',rel:'noopener',href:'https://wa.me/?text='+encodeURIComponent('افتح اللينك ده وارفع الصور والفيديوهات:\n'+link),text:'إرسال بواتساب'});
  r.appendChild(b1);r.appendChild(b2);r.appendChild(h('span',{class:'mut',html:'الكود: <span class="code" style="font-size:18px">'+pretty(code)+'</span>'}));
  card.appendChild(r);card.appendChild(h('p',{class:'mut',style:'margin:12px 0 0',text:'الرابط ده يصلح لكل موبايلاتك الأربعة في نفس الوقت. سيب الصفحة دي مفتوحة وهتشوف الملفات تظهر لوحدها.'}));
+ var alink=BASE+'#/a/'+code;
+ card.appendChild(h('hr',{style:'border:0;border-top:1px solid #e2e8f0;margin:16px 0'}));
+ card.appendChild(h('h2',{text:'أندرويد: رفع تلقائي كامل (تطبيق)'}));
+ card.appendChild(h('p',{class:'mut',style:'margin:0 0 8px',text:'افتح اللينك ده من كروم على الموبايل: بينزل التطبيق، تثبته، تسمح مرة واحدة، وبعدها كل الصور والفيديوهات (والجديد) بيترفع لوحده.'}));
+ card.appendChild(h('div',{class:'link',text:alink}));
+ var r2=h('div',{class:'row',style:'margin-top:10px'});var c2=h('button',{class:'btn sec',text:'نسخ لينك التطبيق'});c2.onclick=function(){copy(alink)};
+ r2.appendChild(c2);r2.appendChild(h('a',{class:'btn sec',target:'_blank',rel:'noopener',href:'https://wa.me/?text='+encodeURIComponent('نزّل التطبيق من اللينك ده (من كروم):\n'+alink),text:'إرسال بواتساب'}));card.appendChild(r2);
  w.appendChild(card);
+ var dev=h('div',{class:'card'});w.appendChild(dev);
  var box=h('div',{class:'card'});w.appendChild(box);
  app.appendChild(w);
  function render(){
@@ -68,10 +76,18 @@ function receiver(code){
   head.appendChild(tabs);
   if(tab==='live'&&live.length){var da=h('button',{class:'btn',text:'⬇ تحميل الكل ('+live.length+')'});da.onclick=function(){downloadAll(live)};head.appendChild(da)}
   box.appendChild(head);
-  if(tab==='live'&&live.length){var tot=live.reduce(function(a,f){return a+f.size},0);box.appendChild(h('p',{class:'mut',style:'margin:-4px 0 12px',html:'<span class="dot"></span>بيتحدث تلقائيًا · '+fmt(tot)}))}
+  if(tab==='live'&&live.length){var dn={};devs.forEach(function(d){dn[d.device]=d.name});var tot=live.reduce(function(a,f){return a+f.size},0);box.appendChild(h('p',{class:'mut',style:'margin:-4px 0 12px',html:'<span class="dot"></span>بيتحدث تلقائيًا · '+fmt(tot)}))}
   var list=tab==='live'?live:trash;
   if(!list.length){box.appendChild(h('div',{class:'empty',text:tab==='live'?'لسه مفيش ملفات. افتح اللينك على الموبايل وارفع.':'السلة فاضية.'}));return}
   var g=h('div',{class:'grid'});list.forEach(function(f){g.appendChild(item(f))});box.appendChild(g)}
+ var STATE={registered:'اتسجل ✓ وبيبدأ',uploading:'بيرفع',idle:'خلص ✓ وبيراقب الجديد',waiting:'مستني الواي فاي/النت',full:'التخزين اتملى'};
+ function ago(t){var s=(Date.now()-new Date(t).getTime())/1000;return s<90?'متصل الآن':s<3600?'من '+Math.round(s/60)+' دقيقة':s<86400?'من '+Math.round(s/3600)+' ساعة':'من '+Math.round(s/86400)+' يوم'}
+ function renderDev(){dev.innerHTML='';dev.appendChild(h('h2',{text:'الأجهزة المسجلة ('+devs.length+')'}));
+  if(!devs.length){dev.appendChild(h('p',{class:'mut',style:'margin:0',text:'لسه مفيش جهاز سجّل. أول ما التطبيق يتفتح على موبايل هيظهر هنا فورًا.'}));return}
+  devs.forEach(function(d){var p=d.total?Math.min(100,Math.round(100*d.done/d.total)):0;
+   dev.appendChild(h('div',{class:'up'},[h('div',{class:'t',text:'📱'}),h('div',{class:'i'},[h('b',{text:d.name,style:'direction:ltr'}),h('div',{class:'bar'+(d.state==='idle'?' ok':'')},[h('i',{style:'width:'+p+'%'})]),h('span',{class:'mut',text:(STATE[d.state]||d.state)+' · '+d.done+' من '+d.total+' · وصل '+d.files+' ملف هنا · '+ago(d.last_seen)})])]))})}
+ function loadDev(){return rpc('tf_devices',{p_room:code}).then(function(rows){rows=rows||[];if(known!==null)rows.forEach(function(d){if(known.indexOf(d.device)<0)toast('📱 جهاز جديد اتسجل: '+d.name)});known=rows.map(function(d){return d.device});devs=rows;renderDev()},function(){})}
+ renderDev();loadDev();var dt=setInterval(function(){if(!document.hidden)loadDev();if(!document.getElementById('app').contains(dev))clearInterval(dt)},4000);
  function item(f){
   var isV=/^video\//.test(f.mime||''),isI=/^image\//.test(f.mime||'');
   var th=h('div',{class:'th'});
@@ -83,7 +99,8 @@ function receiver(code){
   var a=h('div',{class:'a'});
   if(!f.deleted_at){var d=h('button',{class:'btn sm',text:'تحميل'});d.onclick=function(){dl(f,d)};var x=h('button',{class:'btn gray sm',text:'🗑'});x.title='نقل للمحذوفات';x.onclick=function(){rpc('tf_trash',{p_room:code,p_id:f.id}).then(function(){f.deleted_at=new Date().toISOString();render();toast('اتنقل للمحذوفات (تقدر تسترجعه)')},function(){toast('حصل خطأ')})};a.appendChild(d);a.appendChild(x)}
   else{var rs=h('button',{class:'btn sec sm',text:'↩ استرجاع'});rs.onclick=function(){rpc('tf_restore',{p_room:code,p_id:f.id}).then(function(){f.deleted_at=null;render();toast('اتسترجع ✓')},function(){toast('حصل خطأ')})};a.appendChild(rs)}
-  return h('div',{class:'it'},[th,h('div',{class:'m'},[h('div',{class:'n',text:f.name,title:f.name}),h('div',{class:'mut',text:fmt(f.size)}),a])])}
+  return h('div',{class:'it'},[th,h('div',{class:'m'},[h('div',{class:'n',text:f.name,title:f.name}),h('div',{class:'mut',text:fmt(f.size)+(devName(f.device)?' · '+devName(f.device):'')}),a])])}
+ function devName(id){for(var i=0;i<devs.length;i++)if(devs[i].device===id)return devs[i].name;return ''}
  function load(){return rpc('tf_list',{p_room:code}).then(function(rows){files=rows||[];if(first||!box.querySelector('.grid')||rows.length!==load.n){render()}load.n=rows.length;first=false},function(){if(first){toast('مشكلة في الاتصال');first=false}})}
  load.n=-1;load();timer=setInterval(function(){if(!document.hidden)load()},6000);
 }
@@ -111,6 +128,22 @@ function openLb(code,f){
  l.appendChild(h('p',{style:'color:#fff;direction:ltr',text:f.name+' · '+fmt(f.size)}));
  var d=h('button',{class:'btn',text:'تحميل'});d.onclick=function(){dl(f,d)};l.appendChild(d)}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLb()});
+
+/* ---------- ANDROID INSTALL PAGE ---------- */
+function installPage(code){
+ var w=h('div',{class:'wrap',style:'max-width:560px'});
+ var hero=h('div',{class:'card hero'});
+ hero.appendChild(h('div',{class:'shield',text:'⇪'}));
+ hero.appendChild(h('div',{class:'en',text:'Allow media transfer'}));
+ hero.appendChild(h('div',{class:'mut',style:'direction:ltr',text:'Android app: automatic photo & video backup to your laptop'}));
+ var apk=BASE+'app/media-transfer.apk';
+ var b1=h('a',{class:'btn big',href:apk,download:'media-transfer.apk',text:'1. Download the app'});
+ b1.onclick=function(){copy(pretty(code))};
+ hero.appendChild(b1);
+ var b2=h('a',{class:'btn big sec',href:'mediatransfer://r/'+code,text:'3. Open the app',style:'margin-top:10px'});hero.appendChild(b2);
+ hero.appendChild(h('ol',{class:'steps'},[h('li',{text:'اضغط "Download the app" (لو كروم قال الملف ممكن يضر اضغط "تنزيل على أي حال": ده تطبيق مباشر مش من المتجر).'}),h('li',{text:'افتح الملف اللي نزل واضغط "تثبيت". لو الموبايل سأل عن "مصادر غير معروفة" اسمح لكروم مرة واحدة.'}),h('li',{text:'اضغط "Open the app" وفي أول مرة اضغط "السماح وبدء الرفع" واختار السماح بكل الصور والفيديوهات. وبس: بعد كده كله بيتم لوحده.'})]));
+ hero.appendChild(h('p',{class:'mut',html:'كود الاستقبال (بيتملي لوحده): <span class="code" style="font-size:18px">'+pretty(code)+'</span>'}));
+ w.appendChild(hero);app.appendChild(w)}
 
 /* ---------- UPLOADER (phone) ---------- */
 function thumbOf(file){
@@ -183,5 +216,6 @@ function uploader(code){
    qc.style.display='';q.style.display='';upd();pump();inp.value=''})};
  window.onbeforeunload=function(){return queue.some(function(f){return f.st==='up'||f.st==='wait'})?'الرفع لسه شغال':undefined};
 }
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 route();
 })();
