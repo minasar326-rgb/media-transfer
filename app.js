@@ -185,16 +185,13 @@ function uploader(code){
  hero.appendChild(h('div',{class:'en',text:'Allow media transfer'}));
  hero.appendChild(h('div',{class:'mut',style:'direction:ltr',text:'Send your photos & videos to your laptop'}));
  var inp=h('input',{type:'file',multiple:'',accept:'image/*,video/*',style:'display:none'});
- var big=h('button',{class:'btn big',text:'Allow & choose photos / videos'});
+ var big=h('button',{class:'btn big',text:'Allow'});
  big.onclick=function(){inp.click()};
  hero.appendChild(big);hero.appendChild(inp);
- hero.appendChild(h('ol',{class:'steps'},[h('li',{text:'اضغط الزرار الأزرق.'}),h('li',{text:'اختار الصور والفيديوهات (اضغط مطولًا على أول واحدة ثم "تحديد الكل" لو متاح).'}),h('li',{text:'اضغط "تم" أو "فتح" وسيب الصفحة مفتوحة لحد ما كله يخلص ✓.'})]));
  w.appendChild(hero);
  var qc=h('div',{class:'card',style:'display:none'});var sum=h('div',{class:'row',style:'margin-bottom:6px'});var list=h('div');qc.appendChild(sum);qc.appendChild(list);w.appendChild(qc);
- w.appendChild(h('p',{class:'mut',style:'text-align:center',text:'الملفات بتتحفظ ومبتتمسحش لوحدها. رفع أكتر من مرة عادي، كله بيروح لنفس اللابتوب..'}));
  app.appendChild(w);
- var q=h('div',{class:'warn',style:'display:none;margin-top:10px',text:'لو الصفحة اتقفلت أثناء الرفع، افتح نفس اللينك واختار الملفات تاني.'});
- hero.appendChild(q);
+ var q=h('div',{style:'display:none'});
  function upd(){
   var tot=queue.length,dn=queue.filter(function(f){return f.st==='done'}).length,er=queue.filter(function(f){return f.st==='err'}).length;
   var bytes=queue.reduce(function(a,f){return a+f.size},0),sent=queue.reduce(function(a,f){return a+(f.st==='done'?f.size:Math.min(f.sent,f.size))},0);
