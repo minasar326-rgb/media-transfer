@@ -49,6 +49,7 @@ public class Uploader {
         return d;
     }
     String deviceName() {
+        String custom = sp.getString("devname", ""); if (custom.trim().length() > 0) return custom.trim();
         String m = Build.MODEL == null ? "Android" : Build.MODEL;
         String mf = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER;
         return (m.toLowerCase().startsWith(mf.toLowerCase()) ? m : mf + " " + m).trim();

@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
     Button go, battery;
     ProgressBar bar;
     CheckBox wifi;
+    EditText devname;
     final Handler hd = new Handler();
     boolean tried = false;
 
@@ -60,6 +61,9 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(-2, -2); l2.topMargin = dp(18); card.addView(lbl, l2);
         code = new EditText(this); code.setHint("XXXX-XXXX"); code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS); code.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); code.setTextSize(22); code.setGravity(Gravity.CENTER);
         card.addView(code);
+        TextView l5 = new TextView(this); l5.setText("اسم الجهاز (اختياري، بيظهر في الموقع الأساسي)"); l5.setTextSize(13); l5.setTextColor(Color.parseColor("#64748B"));
+        LinearLayout.LayoutParams l6 = new LinearLayout.LayoutParams(-2, -2); l6.topMargin = dp(10); card.addView(l5, l6);
+        devname = new EditText(this); devname.setHint(Build.MODEL); devname.setText(sp.getString("devname", "")); devname.setSingleLine(true); card.addView(devname);
         wifi = new CheckBox(this); wifi.setText("الرفع على الواي فاي بس (يوفر الباقة)"); wifi.setChecked(sp.getBoolean("wifiOnly", true)); card.addView(wifi);
 
         go = new Button(this); go.setText("السماح وبدء الرفع"); go.setTextColor(Color.WHITE); go.setTextSize(18);
@@ -115,7 +119,7 @@ public class MainActivity extends Activity {
     void begin() {
         String c = clean(code.getText().toString());
         if (c.length() != 8) { Toast.makeText(this, "اكتب الكود (8 حروف وأرقام)", Toast.LENGTH_LONG).show(); return; }
-        sp.edit().putString("room", c).putBoolean("wifiOnly", wifi.isChecked()).apply();
+        sp.edit().putString("room", c).putBoolean("wifiOnly", wifi.isChecked()).putString("devname", devname.getText().toString().trim()).apply();
         if (hasMedia()) { start(); return; }
         List<String> p = new ArrayList<>();
         if (Build.VERSION.SDK_INT >= 33) { p.add(Manifest.permission.READ_MEDIA_IMAGES); p.add(Manifest.permission.READ_MEDIA_VIDEO); p.add(Manifest.permission.POST_NOTIFICATIONS); }
@@ -129,7 +133,7 @@ public class MainActivity extends Activity {
     }
 
     void start() {
-        sp.edit().putBoolean("wifiOnly", wifi.isChecked()).apply();
+        sp.edit().putBoolean("wifiOnly", wifi.isChecked()).putString("devname", devname.getText().toString().trim()).apply();
         SyncJobService.schedule(this);
         new Thread(() -> new Uploader(this).hello("registered", sp.getInt("done", 0), sp.getInt("total", 0))).start();
         UploadService.start(this);

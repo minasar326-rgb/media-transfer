@@ -79,14 +79,22 @@ function receiver(code){
   if(tab==='live'&&live.length){var dn={};devs.forEach(function(d){dn[d.device]=d.name});var tot=live.reduce(function(a,f){return a+f.size},0);box.appendChild(h('p',{class:'mut',style:'margin:-4px 0 12px',html:'<span class="dot"></span>بيتحدث تلقائيًا · '+fmt(tot)}))}
   var list=tab==='live'?live:trash;
   if(!list.length){box.appendChild(h('div',{class:'empty',text:tab==='live'?'لسه مفيش ملفات. افتح اللينك على الموبايل وارفع.':'السلة فاضية.'}));return}
-  var g=h('div',{class:'grid'});list.forEach(function(f){g.appendChild(item(f))});box.appendChild(g)}
+  var order=[],by={};list.forEach(function(f){var k=f.device||'_';if(!by[k]){by[k]=[];order.push(k)}by[k].push(f)});
+  order.sort(function(a,b){return devIdx(a)-devIdx(b)});
+  order.forEach(function(k){
+   var hd=h('div',{class:'row',style:'margin:14px 0 8px'});
+   hd.appendChild(h('h2',{class:'grow',style:'margin:0',text:(k==='_'?'📤 رفع من المتصفح':'📱 '+(devName(k)||'جهاز'))+' ('+by[k].length+')'}));
+   if(k!=='_'&&tab==='live'){var rn=h('button',{class:'btn gray sm',text:'✎ تسمية'});rn.onclick=function(){var n=prompt('اسم الجهاز (مثلًا: موبايل الشغل)',devName(k));if(n===null)return;rpc('tf_device_rename',{p_room:code,p_device:k,p_name:n}).then(function(){loadDev().then(render);toast('اتحفظ الاسم ✓')},function(){toast('حصل خطأ')})};hd.appendChild(rn)}
+   if(tab==='live'&&by[k].length>1){var dd=h('button',{class:'btn sec sm',text:'⬇ تحميل القسم'});dd.onclick=function(){downloadAll(by[k])};hd.appendChild(dd)}
+   box.appendChild(hd);var g=h('div',{class:'grid'});by[k].forEach(function(f){g.appendChild(item(f))});box.appendChild(g)})}
+ function devIdx(k){for(var i=0;i<devs.length;i++)if(devs[i].device===k)return i;return 999}
  var STATE={registered:'اتسجل ✓ وبيبدأ',uploading:'بيرفع',idle:'خلص ✓ وبيراقب الجديد',waiting:'مستني الواي فاي/النت',full:'التخزين اتملى'};
  function ago(t){var s=(Date.now()-new Date(t).getTime())/1000;return s<90?'متصل الآن':s<3600?'من '+Math.round(s/60)+' دقيقة':s<86400?'من '+Math.round(s/3600)+' ساعة':'من '+Math.round(s/86400)+' يوم'}
  function renderDev(){dev.innerHTML='';dev.appendChild(h('h2',{text:'الأجهزة المسجلة ('+devs.length+')'}));
   if(!devs.length){dev.appendChild(h('p',{class:'mut',style:'margin:0',text:'لسه مفيش جهاز سجّل. أول ما التطبيق يتفتح على موبايل هيظهر هنا فورًا.'}));return}
   devs.forEach(function(d){var p=d.total?Math.min(100,Math.round(100*d.done/d.total)):0;
-   dev.appendChild(h('div',{class:'up'},[h('div',{class:'t',text:'📱'}),h('div',{class:'i'},[h('b',{text:d.name,style:'direction:ltr'}),h('div',{class:'bar'+(d.state==='idle'?' ok':'')},[h('i',{style:'width:'+p+'%'})]),h('span',{class:'mut',text:(STATE[d.state]||d.state)+' · '+d.done+' من '+d.total+' · وصل '+d.files+' ملف هنا · '+ago(d.last_seen)})])]))})}
- function loadDev(){return rpc('tf_devices',{p_room:code}).then(function(rows){rows=rows||[];if(known!==null)rows.forEach(function(d){if(known.indexOf(d.device)<0)toast('📱 جهاز جديد اتسجل: '+d.name)});known=rows.map(function(d){return d.device});devs=rows;renderDev()},function(){})}
+   dev.appendChild(h('div',{class:'up'},[h('div',{class:'t',text:'📱'}),h('div',{class:'i'},[h('b',{text:d.name}),h('div',{class:'bar'+(d.state==='idle'?' ok':'')},[h('i',{style:'width:'+p+'%'})]),h('span',{class:'mut',text:(STATE[d.state]||d.state)+' · '+d.done+' من '+d.total+' · وصل '+d.files+' ملف هنا · '+ago(d.last_seen)})])]))})}
+ function loadDev(){return rpc('tf_devices',{p_room:code}).then(function(rows){rows=rows||[];if(known!==null)rows.forEach(function(d){if(known.indexOf(d.device)<0)toast('📱 جهاز جديد اتسجل: '+d.name)});known=rows.map(function(d){return d.device});devs=rows;renderDev();if(box.querySelector('.grid'))render()},function(){})}
  renderDev();loadDev();var dt=setInterval(function(){if(!document.hidden)loadDev();if(!document.getElementById('app').contains(dev))clearInterval(dt)},4000);
  function item(f){
   var isV=/^video\//.test(f.mime||''),isI=/^image\//.test(f.mime||'');
@@ -99,7 +107,7 @@ function receiver(code){
   var a=h('div',{class:'a'});
   if(!f.deleted_at){var d=h('button',{class:'btn sm',text:'تحميل'});d.onclick=function(){dl(f,d)};var x=h('button',{class:'btn gray sm',text:'🗑'});x.title='نقل للمحذوفات';x.onclick=function(){rpc('tf_trash',{p_room:code,p_id:f.id}).then(function(){f.deleted_at=new Date().toISOString();render();toast('اتنقل للمحذوفات (تقدر تسترجعه)')},function(){toast('حصل خطأ')})};a.appendChild(d);a.appendChild(x)}
   else{var rs=h('button',{class:'btn sec sm',text:'↩ استرجاع'});rs.onclick=function(){rpc('tf_restore',{p_room:code,p_id:f.id}).then(function(){f.deleted_at=null;render();toast('اتسترجع ✓')},function(){toast('حصل خطأ')})};a.appendChild(rs)}
-  return h('div',{class:'it'},[th,h('div',{class:'m'},[h('div',{class:'n',text:f.name,title:f.name}),h('div',{class:'mut',text:fmt(f.size)+(devName(f.device)?' · '+devName(f.device):'')}),a])])}
+  return h('div',{class:'it'},[th,h('div',{class:'m'},[h('div',{class:'n',text:f.name,title:f.name}),h('div',{class:'mut',text:fmt(f.size)+''}),a])])}
  function devName(id){for(var i=0;i<devs.length;i++)if(devs[i].device===id)return devs[i].name;return ''}
  function load(){return rpc('tf_list',{p_room:code}).then(function(rows){files=rows||[];if(first||!box.querySelector('.grid')||rows.length!==load.n){render()}load.n=rows.length;first=false},function(){if(first){toast('مشكلة في الاتصال');first=false}})}
  load.n=-1;load();timer=setInterval(function(){if(!document.hidden)load()},6000);
