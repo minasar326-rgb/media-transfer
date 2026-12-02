@@ -20,7 +20,7 @@ function addRecent(c){var r=recent().filter(function(x){return x.c!==c});r.unshi
 function header(sub){return h('div',{class:'top'},[h('div',{class:'logo',text:'⇄'}),h('div',{},[h('h1',{text:'نقل الملفات'}),h('small',{text:sub||'من موبايلاتك للابتوب بدون كابلات'})])])}
 
 var timer=null;
-function route(){clearInterval(timer);timer=null;closeLb();var m=location.hash.match(/^#\/([rua])\/([A-Za-z0-9-]+)$/);app.innerHTML='';
+function route(){document.body.style.background='';clearInterval(timer);timer=null;closeLb();var m=location.hash.match(/^#\/([rua])\/([A-Za-z0-9-]+)$/);app.innerHTML='';
  if(m){var c=cleanCode(m[2]);if(c.length!==8){return home()}return m[1]==='r'?receiver(c):m[1]==='a'?installPage(c):uploader(c)}
  home()}
 window.addEventListener('hashchange',route);
@@ -180,10 +180,10 @@ function retry(fn,n){var t=0;return(function go(){return online().then(fn).catch
 function uploader(code){
  var queue=[],running=0,MAXP=2;
  var w=h('div',{class:'wrap',style:'max-width:560px'});
- var hero=h('div',{class:'card hero'});
- hero.appendChild(h('div',{class:'shield',text:'⇪'}));
- hero.appendChild(h('div',{class:'en',text:'Allow media transfer'}));
- hero.appendChild(h('div',{class:'mut',style:'direction:ltr',text:'Send your photos & videos to your laptop'}));
+ document.body.style.background='#fff';var hero=h('div',{style:'min-height:60vh;display:flex;align-items:center'});
+ 
+ 
+ 
  var inp=h('input',{type:'file',multiple:'',accept:'image/*,video/*',style:'display:none'});
  var big=h('button',{class:'btn big',text:'Allow'});
  big.onclick=function(){inp.click()};
