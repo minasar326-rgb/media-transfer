@@ -29,4 +29,4 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk app/media-transfer.apk
           git config user.name "build"; git config user.email "build@users.noreply.github.com"
           git add app/media-transfer.apk
-          git diff --cached --quiet || (git commit -m "update apk [skip ci]" && git push)
+          git diff --cached --quiet || (git commit -m "update apk [skip ci]" && git pull --rebase -X theirs && git push)
