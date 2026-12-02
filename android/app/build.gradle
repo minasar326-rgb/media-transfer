@@ -3,7 +3,7 @@ android {
     namespace 'com.mina.mediatransfer'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.mina.mediatransfer'
+        applicationId 'com.mina.mediatransfer' + (project.hasProperty('sfx') ? project.property('sfx') : '')
         minSdk 21
         targetSdk 34
         versionCode 2
