@@ -1,0 +1,30 @@
+name: install-test
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [21, 24, 28, 31, 33, 34]
+    steps:
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: get live apk
+        run: |
+          curl -sL "https://minasar326-rgb.github.io/media-transfer/app/media-transfer.apk" -o a.apk
+          ls -l a.apk; sha256sum a.apk
+          unzip -p a.apk META-INF/CERT.RSA | openssl pkcs7 -inform DER -print_certs | openssl x509 -noout -dates -subject -text | grep -E 'Not|Subject:|Signature Algorithm' | head
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: default
+          force-avd-creation: false
+          disable-animations: true
+          script: |
+            adb install -r a.apk || true
+            adb shell pm list packages mediatransfer || true
+            adb logcat -d | grep -iE 'PackageManager|installd|INSTALL_|PackageInstaller|mediatransfer' | tail -40 || true
