@@ -87,6 +87,7 @@ public class MainActivity extends Activity {
         Uri d = i == null ? null : i.getData();
         if (d != null && "mediatransfer".equals(d.getScheme())) {
             String c = clean(d.getLastPathSegment());
+            String srv = d.getQueryParameter("s"); if (srv != null && srv.matches("https?://[^\\s]+")) sp.edit().putString("base", srv.replaceAll("/+$", "")).apply();
             if (c.length() == 8) { sp.edit().putString("room", c).apply(); code.setText(c.substring(0, 4) + "-" + c.substring(4)); }
         }
     }
@@ -100,7 +101,12 @@ public class MainActivity extends Activity {
                 ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
                 if (cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
                     CharSequence cs = cm.getPrimaryClip().getItemAt(0).getText();
-                    if (cs != null && cs.toString().trim().matches("(?i)[A-Z2-9]{4}-?[A-Z2-9]{4}")) { String c = clean(cs.toString()); code.setText(c.substring(0, 4) + "-" + c.substring(4)); sp.edit().putString("room", c).apply(); }
+                    if (cs != null && cs.toString().trim().matches("(?i)[A-Z2-9]{4}-?[A-Z2-9]{4}(\\|https?://\\S+)?")) {
+                        String[] pr = cs.toString().trim().split("\\|"); String c = clean(pr[0]); code.setText(c.substring(0, 4) + "-" + c.substring(4));
+                        SharedPreferences.Editor ed = sp.edit().putString("room", c);
+                        if (pr.length > 1) ed.putString("base", pr[1].replaceAll("/+$", "")); else ed.putString("base", Uploader.CLOUD);
+                        ed.apply();
+                    }
                 }
             } catch (Exception e) { }
         }

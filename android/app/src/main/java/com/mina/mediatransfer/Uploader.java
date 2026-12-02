@@ -25,7 +25,10 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class Uploader {
-    static final String BASE = "https://veepeydlhkajchgdamvs.supabase.co";
+    static final String CLOUD = "https://veepeydlhkajchgdamvs.supabase.co";
+    String base() { return sp.getString("base", CLOUD); }
+    boolean isLocal() { return !base().equals(CLOUD); }
+    long chunk() { return isLocal() ? 1024L * 1024 * 1024 : CHUNK; }
     static final String KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZlZXBleWRsaGthamNoZ2RhbXZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDM0MDAsImV4cCI6MjExMTM3OTQwMH0.df0r7SNRqkZnIdWcFsTd9Sk9WfHtqYVeqOM85D7yQJM";
     static final String BUCKET = "transfers";
     static final long CHUNK = 40L * 1024 * 1024;
@@ -112,7 +115,7 @@ public class Uploader {
 
     // ---- HTTP
     String rpc(String fn, String json) throws IOException {
-        HttpURLConnection h = (HttpURLConnection) new URL(BASE + "/rest/v1/rpc/" + fn).openConnection();
+        HttpURLConnection h = (HttpURLConnection) new URL(base() + "/rest/v1/rpc/" + fn).openConnection();
         h.setConnectTimeout(20000); h.setReadTimeout(60000); h.setRequestMethod("POST"); h.setDoOutput(true);
         h.setRequestProperty("apikey", KEY); h.setRequestProperty("Authorization", "Bearer " + KEY); h.setRequestProperty("Content-Type", "application/json");
         byte[] b = json.getBytes("UTF-8"); h.setFixedLengthStreamingMode(b.length);
@@ -141,7 +144,7 @@ public class Uploader {
 
     /** Upload len bytes from stream (already positioned) to a storage path. */
     void post(String path, InputStream in, long len, String mime) throws IOException {
-        HttpURLConnection h = (HttpURLConnection) new URL(BASE + "/storage/v1/object/" + BUCKET + "/" + path).openConnection();
+        HttpURLConnection h = (HttpURLConnection) new URL(base() + "/storage/v1/object/" + BUCKET + "/" + path).openConnection();
         h.setConnectTimeout(20000); h.setReadTimeout(180000); h.setRequestMethod("POST"); h.setDoOutput(true);
         h.setRequestProperty("apikey", KEY); h.setRequestProperty("Authorization", "Bearer " + KEY);
         h.setRequestProperty("Content-Type", mime); h.setRequestProperty("x-upsert", "false"); h.setRequestProperty("cache-control", "max-age=31536000");
@@ -180,7 +183,8 @@ public class Uploader {
 
     void uploadItem(Item it) throws IOException {
         String r = room(ctx), fid = fileId(it);
-        int parts = (int) Math.max(1, (it.size + CHUNK - 1) / CHUNK);
+        long CH = chunk();
+        int parts = (int) Math.max(1, (it.size + CH - 1) / CH);
         boolean hasThumb = false;
         byte[] tb = thumb(it);
         if (tb != null) {
@@ -188,7 +192,7 @@ public class Uploader {
             catch (Http e) { if (e.code == 403 || e.code == 413) throw e; } catch (IOException e) { throw e; }
         }
         for (int i = 0; i < parts; i++) {
-            long off = i * CHUNK, len = Math.min(CHUNK, it.size - off);
+            long off = i * CH, len = Math.min(CH, it.size - off);
             IOException last = null;
             for (int a = 0; a < 3; a++) {
                 try (InputStream in = ctx.getContentResolver().openInputStream(it.uri)) {
@@ -220,7 +224,7 @@ public class Uploader {
         try {
             String r = room(ctx);
             if (r.length() != 8) { status("no_room"); return false; }
-            if (!r.equals(sp.getString("doneRoom", ""))) { doneFile().delete(); sp.edit().putString("doneRoom", r).apply(); }
+            if (!(r + "@" + base()).equals(sp.getString("doneRoom", ""))) { doneFile().delete(); sp.edit().putString("doneRoom", r + "@" + base()).apply(); }
             List<Item> all = queryMedia();
             Set<Long> done = loadDone();
             List<Item> todo = new ArrayList<>();
@@ -235,7 +239,7 @@ public class Uploader {
                 if (!wifiOk()) { status(netOk() ? "wait_wifi" : "offline"); hello("waiting", n, total); return false; }
                 try {
                     long used = Long.parseLong(rpc("tf_usage", "{}").trim());
-                    if (used + it.size > QUOTA) { status("full"); hello("full", n, total); return false; }
+                    if (!isLocal() && used + it.size > QUOTA) { status("full"); hello("full", n, total); return false; }
                 } catch (Exception e) { status("offline"); return false; }
                 if (cb != null) cb.progress(n, total, it.name);
                 status("uploading");

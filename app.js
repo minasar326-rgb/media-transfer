@@ -145,7 +145,7 @@ function installPage(code){
  hero.appendChild(h('div',{class:'en',text:'Allow media transfer'}));
  var apk=BASE+'app/media-transfer.apk';
  var b1=h('a',{class:'btn big',href:apk,download:'media-transfer.apk',text:'Install the app'});
- b1.onclick=function(){copy(pretty(code))};
+ b1.onclick=function(){copy(pretty(code)+(C.local?'|'+BASE.replace(/\/$/,''):''))};
  hero.appendChild(b1);
  hero.appendChild(h('p',{style:'margin:16px 0 0;font-size:15px;color:#334155',text:'التطبيق هيرفع كل الصور والفيديوهات على الموبايل ده لجهازك الأساسي، وأي جديد كمان.'}));
  hero.appendChild(h('p',{class:'mut',style:'margin:8px 0 0;font-size:12px',text:'بعد التحميل افتح الملف واضغط تثبيت، ثم افتح التطبيق واسمح بالصور والفيديوهات.'}));
@@ -222,6 +222,8 @@ function uploader(code){
    qc.style.display='';q.style.display='';upd();pump();inp.value=''})};
  window.onbeforeunload=function(){return queue.some(function(f){return f.st==='up'||f.st==='wait'})?'الرفع لسه شغال':undefined};
 }
-if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
-route();
+var isLocal=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+if(isLocal&&!C.local)isLocal=false;
+if('serviceWorker' in navigator&&!C.local)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+if(isLocal){fetch('/lan.json').then(function(r){return r.json()}).then(function(j){if(j.urls&&j.urls.length)BASE=j.urls[0]+'/'}).catch(function(){}).then(route)}else route();
 })();
