@@ -1,0 +1,1 @@
+window.MT = { url: "https://veepeydlhkajchgdamvs.supabase.co", key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZlZXBleWRsaGthamNoZ2RhbXZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDM0MDAsImV4cCI6MjExMTM3OTQwMH0.df0r7SNRqkZnIdWcFsTd9Sk9WfHtqYVeqOM85D7yQJM", bucket: "transfers", chunk: 40*1024*1024, quota: 1024*1024*1024 };
