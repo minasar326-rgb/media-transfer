@@ -96,11 +96,15 @@ public class MainActivity extends Activity {
                 ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
                 if (cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
                     CharSequence cs = cm.getPrimaryClip().getItemAt(0).getText();
-                    if (cs != null && cs.toString().trim().matches("(?i)[A-Z2-9]{4}-?[A-Z2-9]{4}")) { String c = clean(cs.toString()); code.setText(c.substring(0, 4) + "-" + c.substring(4)); }
+                    if (cs != null && cs.toString().trim().matches("(?i)[A-Z2-9]{4}-?[A-Z2-9]{4}")) { String c = clean(cs.toString()); code.setText(c.substring(0, 4) + "-" + c.substring(4)); sp.edit().putString("room", c).apply(); }
                 }
             } catch (Exception e) { }
         }
-        if (f && !tried && hasMedia() && sp.getString("room", "").length() == 8) { tried = true; start(); }
+        if (f && !tried && sp.getString("room", "").length() == 8) {
+            tried = true;
+            if (code.getText().length() == 0) { String r = sp.getString("room", ""); code.setText(r.substring(0, 4) + "-" + r.substring(4)); }
+            begin();
+        }
     }
 
     boolean hasMedia() {

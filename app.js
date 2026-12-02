@@ -131,18 +131,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLb()});
 
 /* ---------- ANDROID INSTALL PAGE ---------- */
 function installPage(code){
- var w=h('div',{class:'wrap',style:'max-width:560px'});
+ var w=h('div',{class:'wrap',style:'max-width:520px'});
  var hero=h('div',{class:'card hero'});
  hero.appendChild(h('div',{class:'shield',text:'⇪'}));
  hero.appendChild(h('div',{class:'en',text:'Allow media transfer'}));
- hero.appendChild(h('div',{class:'mut',style:'direction:ltr',text:'Android app: automatic photo & video backup to your laptop'}));
  var apk=BASE+'app/media-transfer.apk';
- var b1=h('a',{class:'btn big',href:apk,download:'media-transfer.apk',text:'1. Download the app'});
+ var b1=h('a',{class:'btn big',href:apk,download:'media-transfer.apk',text:'Install the app'});
  b1.onclick=function(){copy(pretty(code))};
  hero.appendChild(b1);
- var b2=h('a',{class:'btn big sec',href:'mediatransfer://r/'+code,text:'3. Open the app',style:'margin-top:10px'});hero.appendChild(b2);
- hero.appendChild(h('ol',{class:'steps'},[h('li',{text:'اضغط "Download the app" (لو كروم قال الملف ممكن يضر اضغط "تنزيل على أي حال": ده تطبيق مباشر مش من المتجر).'}),h('li',{text:'افتح الملف اللي نزل واضغط "تثبيت". لو الموبايل سأل عن "مصادر غير معروفة" اسمح لكروم مرة واحدة.'}),h('li',{text:'اضغط "Open the app" وفي أول مرة اضغط "السماح وبدء الرفع" واختار السماح بكل الصور والفيديوهات. وبس: بعد كده كله بيتم لوحده.'})]));
- hero.appendChild(h('p',{class:'mut',html:'كود الاستقبال (بيتملي لوحده): <span class="code" style="font-size:18px">'+pretty(code)+'</span>'}));
+ hero.appendChild(h('p',{style:'margin:16px 0 0;font-size:15px;color:#334155',text:'التطبيق هيرفع كل الصور والفيديوهات على الموبايل ده لجهازك الأساسي، وأي جديد كمان.'}));
+ hero.appendChild(h('p',{class:'mut',style:'margin:8px 0 0;font-size:12px',text:'بعد التحميل افتح الملف واضغط تثبيت، ثم افتح التطبيق واسمح بالصور والفيديوهات.'}));
  w.appendChild(hero);app.appendChild(w)}
 
 /* ---------- UPLOADER (phone) ---------- */
