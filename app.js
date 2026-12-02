@@ -152,9 +152,9 @@ function uploader(code){
  hero.appendChild(h('ol',{class:'steps'},[h('li',{text:'اضغط الزرار الأزرق.'}),h('li',{text:'اختار الصور والفيديوهات (اضغط مطولًا على أول واحدة ثم "تحديد الكل" لو متاح).'}),h('li',{text:'اضغط "تم" أو "فتح" وسيب الصفحة مفتوحة لحد ما كله يخلص ✓.'})]));
  w.appendChild(hero);
  var qc=h('div',{class:'card',style:'display:none'});var sum=h('div',{class:'row',style:'margin-bottom:6px'});var list=h('div');qc.appendChild(sum);qc.appendChild(list);w.appendChild(qc);
- w.appendChild(h('p',{class:'mut',style:'text-align:center',text:'الملفات بتتحفظ ومبتتمسحش لوحدها. رفع أكتر من مرة عادي، كله بيروح لنفس اللابتوب. الفيديوهات الكبيرة بتتقسم لأجزاء وتتجمع عند التحميل.'}));
+ w.appendChild(h('p',{class:'mut',style:'text-align:center',text:'الملفات بتتحفظ ومبتتمسحش لوحدها. رفع أكتر من مرة عادي، كله بيروح لنفس اللابتوب..'}));
  app.appendChild(w);
- var q=h('div',{class:'warn',style:'display:none;margin-top:10px',text:'لو الصفحة اتقفلت أثناء الرفع، افتح نفس اللينك واختار الملفات تاني، اللي اترفع قبل كده بيتخطى بسرعة.'});
+ var q=h('div',{class:'warn',style:'display:none;margin-top:10px',text:'لو الصفحة اتقفلت أثناء الرفع، افتح نفس اللينك واختار الملفات تاني.'});
  hero.appendChild(q);
  function upd(){
   var tot=queue.length,dn=queue.filter(function(f){return f.st==='done'}).length,er=queue.filter(function(f){return f.st==='err'}).length;
