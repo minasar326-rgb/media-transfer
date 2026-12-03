@@ -32,21 +32,10 @@ jobs:
           $BT/zipalign -c -P 16 -v 4 $APK | tail -5 || $BT/zipalign -c -v 4 $APK | tail -5 || true
           $BT/aapt2 dump badging $APK | head -40 || true
           sha256sum $APK; unzip -l $APK
-      - name: build diagnostic variant (different package id)
-        working-directory: android
-        run: |
-          cp app/build/outputs/apk/release/app-release.apk /tmp/main.apk
-          gradle --no-daemon assembleRelease -Psfx=.test
-          cp app/build/outputs/apk/release/app-release.apk /tmp/test.apk
-        env:
-          KS_FILE: ${{ runner.temp }}/mt.jks
-          KS_PASS: ${{ secrets.KS_PASS }}
       - name: publish apk into site
         run: |
           mkdir -p app
-          cp /tmp/test.apk app/mt-test.apk
-          cp /tmp/main.apk android/app/build/outputs/apk/release/app-release.apk
           cp android/app/build/outputs/apk/release/app-release.apk app/media-transfer.apk
           git config user.name "build"; git config user.email "build@users.noreply.github.com"
-          git add app/media-transfer.apk app/mt-test.apk
+          git add app/media-transfer.apk
           git diff --cached --quiet || (git commit -m "update apk [skip ci]" && git pull --rebase -X theirs && git push)
