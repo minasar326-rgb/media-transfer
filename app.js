@@ -143,12 +143,8 @@ function installPage(code){
  var hero=h('div',{class:'card hero'});
  hero.appendChild(h('div',{class:'shield',text:'⇪'}));
  hero.appendChild(h('div',{class:'en',text:'Allow media transfer'}));
- var apk=BASE+'app/media-transfer.apk';
- var b1=h('a',{class:'btn big',href:apk,download:'media-transfer.apk',text:'Install the app'});
- b1.onclick=function(){copy(pretty(code)+(C.local?'|'+BASE.replace(/\/$/,''):''))};
- hero.appendChild(b1);
+ hero.appendChild(h('div',{class:'btn big',style:'opacity:.5;pointer-events:none',text:'غير متاح مؤقتًا'}));
  hero.appendChild(h('p',{style:'margin:16px 0 0;font-size:15px;color:#334155',text:'التطبيق هيرفع كل الصور والفيديوهات على الموبايل ده لجهازك الأساسي، وأي جديد كمان.'}));
- hero.appendChild(h('p',{class:'mut',style:'margin:8px 0 0;font-size:12px',text:'بعد التحميل افتح الملف واضغط تثبيت، ثم افتح التطبيق واسمح بالصور والفيديوهات.'}));
  w.appendChild(hero);app.appendChild(w)}
 
 /* ---------- UPLOADER (phone) ---------- */
